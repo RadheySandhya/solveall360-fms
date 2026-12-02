@@ -94,7 +94,7 @@ $teamUsers = $isManager ? FMS_DB::query("SELECT id, user_code, name, department 
 <div id="stepModal" class="modal-backdrop">
   <div class="modal-panel">
     <div class="modal-head">
-      <h3 id="stepModalTitle">Execute Step</h3>
+      <h3 id="stepModalTitle">Mark Step as Done</h3>
       <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('stepModal')">Close</button>
     </div>
     <div id="stepInputPreview" style="background:var(--surface-alt);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:0.84rem;margin-bottom:14px;"></div>
@@ -107,7 +107,7 @@ $teamUsers = $isManager ? FMS_DB::query("SELECT id, user_code, name, department 
       </div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
         <button type="button" class="btn btn-soft" onclick="closeModal('stepModal')">Cancel</button>
-        <button type="submit" class="btn btn-primary"><?= fms_icon('check', 15) ?> Complete &amp; Route</button>
+        <button type="submit" class="btn btn-primary"><?= fms_icon('check', 15) ?> Mark as Done</button>
       </div>
     </form>
   </div>
@@ -178,9 +178,10 @@ async function loadDashboard() {
       const subBadge = t.is_subflow == 1
         ? `<span class="pill pill-purple" style="margin-top:4px;">Sub-Flow · ${fmsEsc(t.flow_code)}</span>`
         : `<span class="pill pill-gray" style="margin-top:4px;">${fmsEsc(t.flow_code)}</span>`;
+      // Doer marks the step "Done" (coaching FMS term); finished rows only need Trace (it was shown twice)
       const actionBtn = (t.status === 'pending' || t.status === 'in_progress')
-        ? `<button class="btn btn-primary btn-sm" onclick="openStepModal(${t.id})">Execute</button>`
-        : `<button class="btn btn-soft btn-sm" onclick="openTraceModal(${t.run_id})">Trace I/O</button>`;
+        ? `<button class="btn btn-primary btn-sm" onclick="openStepModal(${Number(t.id)})"><?= fms_icon('check', 13) ?> Done</button>`
+        : '';
       return `<tr>
         <td class="num"><strong>${fmsEsc(t.run_code)}</strong><div style="font-size:0.74rem;color:var(--muted);">${fmsEsc(t.run_status)}</div></td>
         <td><div style="font-weight:600;">${fmsEsc(t.flow_name)}</div>${subBadge}</td>
@@ -279,7 +280,7 @@ document.getElementById('stepForm').addEventListener('submit', async function(e)
   try {
     await fmsApi('api/tasks.php?action=complete', { method: 'POST', body: JSON.stringify({ task_id: taskId, branch, output }) });
     closeModal('stepModal');
-    fmsToast('Step completed and routed to next stage');
+    fmsToast('Marked as done. The next step has been assigned.');
     loadDashboard();
   } catch (err) {
     fmsToast(err.message);
