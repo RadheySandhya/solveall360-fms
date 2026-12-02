@@ -1,0 +1,27 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+client_secret*.json
+*secret*.json
+google*.html
+client_secret*.json
+credentials*.json
+*.pem
+*.key
+
+# User Uploads & Runtime Logs
+uploads/avatars/*
+!uploads/avatars/.htaccess
+error_log
+*.log
+*.sqlite
+*.sqlite3
+*.db
+
+# Backups & OS Artifacts
+*.bak
+*.zip
+*.tar.gz
+.DS_Store
+Thumbs.db

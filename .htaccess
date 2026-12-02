@@ -1,0 +1,56 @@
+Options -MultiViews -Indexes
+DirectoryIndex index.php
+
+# Web app manifest + favicon types
+AddType application/manifest+json .webmanifest
+AddType image/x-icon .ico
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Force HTTPS on live domain
+    RewriteCond %{HTTP_HOST} ^fms\.solveall360\.com$ [NC]
+    RewriteCond %{HTTPS} off
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^(.*)$ https://fms.solveall360.com/$1 [R=301,L]
+
+    # Block internal directories & hidden files (except .well-known)
+    RewriteRule ^\.well-known/ - [L]
+    RewriteRule (^\.|/\.) - [F,L]
+    RewriteRule ^(config|database|includes|views)(/|$) - [F,L]
+
+    # Clean URL routing for pages
+    RewriteCond %{REQUEST_METHOD} =GET
+    RewriteCond %{THE_REQUEST} \s([^?\s]*/)index(\.php)?[?\s] [NC]
+    RewriteRule ^ %1 [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} =GET
+    RewriteCond %{THE_REQUEST} \s([^?\s]+)\.php[?\s] [NC]
+    RewriteCond %1 !/(api|avatar)/ [NC]
+    RewriteRule ^ %1 [R=301,L,NE]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^(.+?)/?$ $1.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), camera=(), microphone=(), usb=()"
+    Header always set Content-Security-Policy "frame-ancestors 'self' https://solveall360.com https://*.solveall360.com; base-uri 'self'; object-src 'none'"
+    Header always unset X-Powered-By
+</IfModule>
+
+<FilesMatch "(^error_log$|\.env|^client_secret.*\.json$|^credentials.*\.json$|\.(sql|sqlite|sqlite3|db|bak|log|ini|sh|py|md|yml|pem|key)$|~$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>

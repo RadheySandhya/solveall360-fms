@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /landing
+Disallow: /api/
+Disallow: /config/
+Disallow: /database/
+Disallow: /includes/
+Disallow: /views/
+Disallow: /uploads/
+
+Sitemap: https://fms.solveall360.com/sitemap.xml
